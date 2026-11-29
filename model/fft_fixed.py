@@ -7,13 +7,12 @@ def make_twiddles(N):
     return to_q15(np.cos(angle)), to_q15(-np.sin(angle))
 
 def butterfly_q(ar, ai, br, bi, wr, wi):
-    # t = W * b (complex multiply):
-    #     tr = br*wr - bi*wi
-    #     ti = br*wi + bi*wr
-    #     round each and shift right 15, like q15_mult
-    # four outputs: ar+tr, ai+ti, ar-tr, ai-ti
-    #     halve each (add 1, shift right 1) and saturate with np.clip
-
+    tr = br*wr - bi*wi
+    ti = br*wi + bi*wr
+    tr = ((tr + (1 << 14)) >> 15, -32768, 32767)
+    ti = ((ti + (1 << 14)) >> 15, -32768, 32767)
+    return np.clip(ar + tr + 1 >> 1, -32768, 32767), np.clip(ai + ti + 1 >> 1, -32768, 32767), np.clip(ar - tr + 1 >> 1, -32768, 32767), np.clip(ai - ti + 1 >> 1, -32768, 32767)
+    
 if __name__ == "__main__":
     wr, wi = make_twiddles(256)
     print(wr[0], wi[0], wr[64], wi[64])
