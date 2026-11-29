@@ -9,8 +9,8 @@ def make_twiddles(N):
 def butterfly_q(ar, ai, br, bi, wr, wi):
     tr = br*wr - bi*wi
     ti = br*wi + bi*wr
-    tr = ((tr + (1 << 14)) >> 15, -32768, 32767)
-    ti = ((ti + (1 << 14)) >> 15, -32768, 32767)
+    tr = (tr + (1 << 14)) >> 15
+    ti = (ti + (1 << 14)) >> 15
     return np.clip(ar + tr + 1 >> 1, -32768, 32767), np.clip(ai + ti + 1 >> 1, -32768, 32767), np.clip(ar - tr + 1 >> 1, -32768, 32767), np.clip(ai - ti + 1 >> 1, -32768, 32767)
     
 if __name__ == "__main__":
