@@ -2,6 +2,9 @@ import numpy as np
 from fixed import to_q15
 from fft_float import bit_reverse
 
+G=2
+LIMIT = 1 << (15 + G)
+
 def make_twiddles(N):
     angle = 2 * np.pi * np.arange(N // 2) / N
     return to_q15(np.cos(angle)), to_q15(-np.sin(angle))
@@ -11,7 +14,7 @@ def butterfly_q(ar, ai, br, bi, wr, wi):
     ti = br*wi + bi*wr
     tr = (tr + (1 << 14)) >> 15
     ti = (ti + (1 << 14)) >> 15
-    return np.clip(ar + tr + 1 >> 1, -32768, 32767), np.clip(ai + ti + 1 >> 1, -32768, 32767), np.clip(ar - tr + 1 >> 1, -32768, 32767), np.clip(ai - ti + 1 >> 1, -32768, 32767)
+    return np.clip(ar + tr + 1 >> 1, -LIMIT, LIMIT-1), np.clip(ai + ti + 1 >> 1, -LIMIT, LIMIT-1), np.clip(ar - tr + 1 >> 1, -LIMIT, LIMIT-1), np.clip(ai - ti + 1 >> 1, -LIMIT, LIMIT-1)
 
 def fft_q(x):
     N = len(x)
@@ -21,7 +24,7 @@ def fft_q(x):
     Ai = np.zeros(N, dtype=np.int64)    # imaginary parts
 
     for i in range(N):
-        Ar[bit_reverse(i, bits)] = x[i]
+        Ar[bit_reverse(i, bits)] = x[i] << G
  
     for stage in range(bits):
         half = 1 << stage
@@ -38,6 +41,10 @@ def fft_q(x):
 if __name__ == "__main__":
     x = np.round(12000 * np.random.default_rng(1).uniform(-1, 1, 256)).astype(np.int64)
     Xr, Xi = fft_q(x)
-    ref = np.fft.fft(x) / 256            # the ideal answer, with the same scaling
+    ref = (np.fft.fft(x) / 256) * (1 << G)           # the ideal answer, with the same scaling
     error = (Xr + 1j * Xi) - ref
     print(np.max(np.abs(error)))
+    signal = np.sum(np.abs(ref) ** 2)
+    noise = np.sum(np.abs(error) ** 2)
+    sqnr = 10 * np.log10(signal / noise)
+    print(sqnr)
