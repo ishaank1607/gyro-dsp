@@ -63,6 +63,11 @@ end
 always_ff @(posedge clk) begin
     if ((cur == FILL) && (s_valid)) begin
         mem[idx] <= s_data;
+        if (idx == 0) begin
+            sum <= s_data;
+        end else begin
+            sum <= sum + s_data;
+        end
     end
     sample <= mem[idx];
     win <= rom[idx];

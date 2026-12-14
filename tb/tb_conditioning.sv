@@ -31,26 +31,32 @@ module tb_conditioning;
         rst = 0;                      
         @(negedge clk);               
 
-        for (int i = 0; i < 256; i++) begin
-            s_valid = 1;
-            s_data = vec[i];
+        
+        for (int frame = 0; frame < 2; frame++) begin
+            out_count = 0;
+            for (int i = 0; i < 256; i++) begin
+                s_valid = 1;
+                s_data = vec[i];
+                @(negedge clk);
+            end
+            s_valid = 0;
+            repeat (300) @(negedge clk); //wait for all outputs to be produced
+            
+            if(out_count !== 256) $error("out_count = %0d", out_count);
+            s_valid = 0;
             @(negedge clk);
+
+            if (dut.sum !== 4097488) $error("sum = %0d", dut.sum);
+            if (dut.cur !== dut.FILL) $error("cur = %0d",dut.cur);
+
+            //randomly chosen dut.mem entries to check against vec
+            if (dut.mem[0] !== vec[0]) $error("mem[0] = %0d", dut.mem[0]);
+            if (dut.mem[128] !== vec[128]) $error("mem[128] = %0d", dut.mem[128]);
+            if (dut.mem[223] !== vec[223]) $error("mem[223] = %0d", dut.mem[223]);
+            
+            repeat (300) @(negedge clk);
         end
 
-        s_valid = 0;
-        @(negedge clk);
-
-        if (dut.sum !== 4097488) $error("sum = %0d", dut.sum);
-        if (dut.cur !== dut.DRAIN) $error("cur = %0d",dut.cur);
-
-        //randomly chosen dut.mem entries to check against vec
-        if (dut.mem[0] !== vec[0]) $error("mem[0] = %0d", dut.mem[0]);
-        if (dut.mem[128] !== vec[128]) $error("mem[128] = %0d", dut.mem[128]);
-        if (dut.mem[223] !== vec[223]) $error("mem[223] = %0d", dut.mem[223]);
-        
-        repeat (600) @(negedge clk);
-        if(out_count !== 256) $error("out_count = %0d", out_count);
-        
         $display("done");
         $finish;
     end
