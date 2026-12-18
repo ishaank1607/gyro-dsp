@@ -6,10 +6,9 @@ Goal: Learn fixed-point DSP and verification by building the sensor interface an
 
 Pipeline: MPU6500 → I2C master → register-read FSM → filters → UART out
 
-Status: ESP32 baseline (raw readings on an OLED graph) done. RTL not started.
+Status: ESP32 baseline (raw readings on an OLED graph) done. RTL in progress.
 
 Plan
-(checklist from the schedule below)
 
 Verification approach
 Python golden model at the same bit widths. RTL output must match it sample for sample.
