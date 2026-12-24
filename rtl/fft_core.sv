@@ -1,17 +1,27 @@
 // FFT core: controller + ping-pong RAM banks + twiddle ROM + butterfly
-// Run phase only. Load (bit-reversed) and unload are not written yet.
-//
-// Timing, for a butterfly whose read addresses go out on clock T:
-//   T+1  RAM data and twiddle arrive at the butterfly (1-clock read latency each)
-//   T+4  butterfly outputs are ready (3 pipeline stages)
-//   T+4  w_en / w_addr_* / bank_w from the controller line up with those outputs
+// Load (bit-reversed write into bank A) and run phase. Unload is not written yet.
 
 module fft_core (
     input logic clk,
     input logic rst,
     input logic start,
+    input logic signed [15:0] in_data,    // conditioned sample (m_data of conditioning)
+    input logic in_valid,                 // m_valid of conditioning
     output logic done
 );
+
+// ---------- load: samples arrive in order 0..255, stored at the bit-reversed address ----------
+logic [7:0] load_idx;     // which sample is arriving
+logic [7:0] load_addr;    // bit-reversed load_idx
+
+always_ff @(posedge clk or posedge rst) begin
+    if (rst) load_idx <= 0;
+    else if (in_valid) load_idx <= load_idx + 1;    // wraps 255 -> 0 for the next frame
+end
+
+// Bit reverse is just the same 8 wires in the opposite order.
+assign load_addr = {load_idx[0], load_idx[1], load_idx[2], load_idx[3],
+                    load_idx[4], load_idx[5], load_idx[6], load_idx[7]};
 
 // ---------- controller ----------
 logic [7:0] r_addr_1, r_addr_2, w_addr_1, w_addr_2;
@@ -46,10 +56,21 @@ logic        a_we, b_we;
 logic [35:0] wdata_a, wdata_b;
 logic [35:0] a_dout_a, a_dout_b, b_dout_a, b_dout_b;
 
+// Bank A port a is shared: while in_valid is high it loads input samples,
+// otherwise it carries the run-phase signals. Port b is run phase only.
+// Load word = {sample << 2, 18'b0}: real = 16-bit sample shifted left by G = 2 (18 bits), imag = 0.
+logic [7:0]  a_addr_a_m;
+logic        a_we_a_m;
+logic [35:0] a_din_a_m;
+
+assign a_addr_a_m = in_valid ? load_addr : a_addr_a;
+assign a_we_a_m   = in_valid ? 1'b1      : a_we;
+assign a_din_a_m  = in_valid ? {in_data, 2'b00, 18'b0} : wdata_a;
+
 tdp_ram ram_a (
     .clk,
-    .we_a(a_we), .addr_a(a_addr_a), .din_a(wdata_a), .dout_a(a_dout_a),
-    .we_b(a_we), .addr_b(a_addr_b), .din_b(wdata_b), .dout_b(a_dout_b)
+    .we_a(a_we_a_m), .addr_a(a_addr_a_m), .din_a(a_din_a_m), .dout_a(a_dout_a),
+    .we_b(a_we),     .addr_b(a_addr_b),   .din_b(wdata_b),   .dout_b(a_dout_b)
 );
 
 tdp_ram ram_b (
