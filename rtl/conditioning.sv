@@ -42,11 +42,9 @@ end
 always_ff @(posedge clk or posedge rst) begin
     if (rst) begin
         idx <= 0;
-        sum <= 0;
         cur <= FILL;
     end else if ((cur == FILL) && (s_valid)) begin
         idx <= idx + 1;
-        sum <= sum + s_data;
         if (idx == 255) begin
             cur <= DRAIN;
         end

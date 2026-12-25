@@ -5,6 +5,8 @@ module gyro_top (
     input logic rst,
     input logic s_valid,
     input logic signed [15:0] s_data,
+    output logic [35:0] power,
+    output logic power_valid,
     output logic [35:0] avg,
     output logic avg_valid
 );
@@ -14,8 +16,6 @@ module gyro_top (
 logic m_valid;
 logic signed [15:0] m_data;
 logic done;
-logic [35:0] power;
-logic power_valid;
 
 //LOGIC
 

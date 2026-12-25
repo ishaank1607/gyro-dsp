@@ -6,6 +6,8 @@ module tb_gyro_top;
     logic rst;
     logic s_valid;
     logic signed [15:0] s_data;
+    logic [35:0] power;
+    logic power_valid;
     logic [35:0] avg;
     logic avg_valid;
     logic signed [15:0] raw_v [0:16*256-1];
