@@ -1,4 +1,4 @@
-// tb for welch_acc: two rounds of 16 frames (the second round checks that frame 0 ignores old totals)
+// tb for welch_acc
 
 module tb_welch_acc;
 
@@ -8,11 +8,9 @@ module tb_welch_acc;
     logic power_valid;
     logic [35:0] avg;
     logic avg_valid;
-
-    logic [35:0] in_v  [0:16*129-1];
+    logic [35:0] in_v [0:16*129-1];
     logic [35:0] exp_v [0:128];
-
-    int aidx = 0;       // averaged bins received so far
+    int aidx = 0;
     int errors = 0;
 
     initial clk = 0;
@@ -20,7 +18,6 @@ module tb_welch_acc;
 
     welch_acc dut (.*);
 
-    // Checker: every avg_valid clock is the next averaged bin; two rounds give 258 in total
     always @(negedge clk) begin
         if (avg_valid) begin
             if (avg !== exp_v[aidx % 129]) begin
@@ -33,7 +30,6 @@ module tb_welch_acc;
         end
     end
 
-    // Timeout
     initial begin
         repeat (20000) @(negedge clk);
         $display("TIMEOUT");
@@ -59,7 +55,7 @@ module tb_welch_acc;
                     @(negedge clk);
                 end
                 power_valid = 0;
-                repeat (20) @(negedge clk);    // idle gap between frames
+                repeat (20) @(negedge clk);
             end
         end
 

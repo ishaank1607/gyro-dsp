@@ -51,7 +51,6 @@ always_ff @(posedge clk or posedge rst) begin
             cur <= DRAIN;
         end
     end
-     // TODO: drain logic
     else if ((cur == DRAIN)) begin
         idx <= idx + 1;
         if (idx == 255) begin
