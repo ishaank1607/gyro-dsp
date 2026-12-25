@@ -32,6 +32,7 @@ logic [9:0] xb;
 logic [7:0] bin;
 logic [9:0] top_p, top_a;
 logic [3:0] r_n, g_n, b_n;
+logic text_on, tick_on, grid_on;
 
 //LOGIC
 
@@ -61,6 +62,8 @@ end
 
 vga_ctrl vga (.clk, .rst, .pix_en, .x, .y, .active, .hsync(hs), .vsync(vs));
 
+axis_overlay ov (.clk, .x, .y, .text_on, .tick_on, .grid_on);
+
 assign in_bars = (x >= 64) && (x < 580);        // 129 bins, 4 pixels each
 assign xb = x - 10'd64;
 assign bin = in_bars ? xb[9:2] : 8'd0;
@@ -77,11 +80,21 @@ always_comb begin
             g_n = 4'hF;
             b_n = 4'hF;     // averaged trace
         end else if (in_bars && rp != 0 && y < 420 && y >= top_p) begin
-            g_n = 4'hB;     // frame bar
-        end else if (x >= 60 && x < 584 && (y == 420 || y == 421)) begin
+            r_n = 4'h4;
+            g_n = 4'hC;
+            b_n = 4'hC;     // frame bar
+        end else if (text_on) begin
+            r_n = 4'hD;
+            g_n = 4'hD;
+            b_n = 4'hD;     // labels
+        end else if (tick_on || (x >= 60 && x < 584 && (y == 420 || y == 421))) begin
             r_n = 4'h8;
             g_n = 4'h8;
-            b_n = 4'h8;     // baseline
+            b_n = 4'h8;     // ticks, axes, baseline
+        end else if (grid_on) begin
+            r_n = 4'h3;
+            g_n = 4'h3;
+            b_n = 4'h3;     // grid
         end
     end
 end
