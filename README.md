@@ -6,7 +6,21 @@ Goal: Learn fixed-point DSP and hardware verification by building the full chain
 
 Pipeline: MPU6500 → I2C master → conditioning (DC removal, Hann window) → 256-point radix-2 FFT → power → 16-frame Welch average → UART packets and VGA spectrum
 
-Status: Running on hardware with live MPU6500 data. A still sensor shows a flat noise floor, and a vibrating source (a game controller's rumble motor) shows as a single focused peak. Next: apply the same pipeline to an RTL-SDR dongle.
+Status: Running on hardware with live MPU6500 data. A still sensor shows a flat noise floor, and a vibrating source (a phone's haptic motor, a game controller's rumble motor) shows as a single focused peak. Next: apply the same pipeline to an RTL-SDR dongle.
+
+## Demo
+
+Resting sensor. The spectrum is a flat noise floor of about 20 dB across 0 to 500 Hz. The teal bars are the current frame and the white line is the 16-frame average.
+
+![Spectrum with the sensor at rest](docs/figures/IMG_5077.jpg)
+
+Full setup. The MPU6500 on a breadboard is wired to Pmod JA of the Basys 3, and the spectrum is displayed over VGA.
+
+<img src="docs/figures/IMG_5078.jpg" alt="Basys 3, MPU6500 and VGA monitor" width="400">
+
+Phone vibration. While the phone's haptic motor runs, the averaged trace rises to a sharp peak at about 150 Hz, the frequency these motors are built to buzz at.
+
+<img src="docs/figures/IMG_5079.jpg" alt="Spectrum peak at 150 Hz from a phone vibrating" width="600">
 
 ## How it works
 
